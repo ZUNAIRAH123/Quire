@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg container" aria-label="Main">
+            <a class="brand" href="/">Quire</a>
+            <div class="d-flex align-items-center gap-2 order-lg-3">
+                @if (!User.IsInRole(AppRoles.Admin))
+                {
+                    <a class="icon-link-button" asp-area="" asp-controller="Cart" asp-action="Index" aria-label="Cart">
+                        <i class="bi bi-bag" aria-hidden="true"></i><vc:cart-badge />
+                    </a>
+                }
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">Shop all</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#categories">Categories</a></li>
+                </ul>
+                <form class="site-search" asp-area="" asp-controller="Products" asp-action="Index" method="get" role="search">
+                    <label class="visually-hidden" for="siteSearch">Search products</label>
+                    <input id="siteSearch" type="search" name="search" maxlength="100" placeholder="Search notebooks, ink, cards" />
+                    <button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button>
+                </form>
+                <ul class="navbar-nav">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index">My orders</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Profile">My account</a></li>
+                        <li class="nav-item">
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="nav-link">Sign out</button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">Create account</a></li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    @await RenderSectionAsync("Hero", required: false)
+
+    <main id="main" class="container site-main">
+        <partial name="_Messages" />
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-5">
+                    <p class="brand mb-1">Quire</p>
+                    <p>A quire is 24 sheets of paper. It is a good amount to start with.</p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h2>Shop</h2>
+                    <a asp-area="" asp-controller="Products" asp-action="Index">All products</a>
+                    <a asp-area="" asp-controller="Products" asp-action="Index" asp-route-sort="PriceLowToHigh">Lowest price first</a>
+                </div>
+                <div class="col-6 col-md-4">
+                    <h2>Help</h2>
+                    <a asp-area="" asp-controller="Orders" asp-action="Index">Track an order</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    <p>Pay in cash when your parcel arrives.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <partial name="_Scripts" />
+</body>
+</html>

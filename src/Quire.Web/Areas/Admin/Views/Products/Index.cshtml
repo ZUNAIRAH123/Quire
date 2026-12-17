@@ -1,0 +1,52 @@
+@model PagedResult<ProductListItemViewModel>
+@{
+    ViewData["Title"] = "Products";
+    var categories = (IReadOnlyList<CategoryListItemViewModel>)ViewData["Categories"]!;
+    var categoryId = Context.Request.Query["categoryId"].ToString();
+}
+<div class="section-heading">
+    <h1>Products</h1>
+    <a class="btn btn-primary" asp-action="Create">Add product</a>
+</div>
+<form method="get" class="toolbar">
+    <input class="form-control" type="search" name="search" value="@Context.Request.Query["search"]" placeholder="Name or SKU" aria-label="Name or SKU" maxlength="100" />
+    <select class="form-select" name="categoryId" aria-label="Category">
+        <option value="">All categories</option>
+        @foreach (var category in categories)
+        {
+            <option value="@category.Id" selected="@(category.Id.ToString() == categoryId)">@category.Name</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+@if (Model.TotalCount == 0)
+{
+    <p class="empty">No products match.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th colspan="2">Product</th><th>Category</th><th class="text-end">Price</th><th class="text-end">Stock</th><th>Shop</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var product in Model.Items)
+                {
+                    <tr>
+                        <td><img class="table-image" src="@(product.ImageUrl ?? "/images/no-image.svg")" alt="" width="44" height="44" /></td>
+                        <td><a asp-action="Edit" asp-route-id="@product.Id">@product.Name</a><br /><small class="text-secondary">@product.Sku</small></td>
+                        <td>@product.CategoryName</td>
+                        <td class="text-end">@Money.Format(product.Price)</td>
+                        <td class="text-end"><a class="@(product.StockQuantity <= product.LowStockThreshold ? "text-danger" : "")" asp-controller="Inventory" asp-action="Details" asp-route-id="@product.Id">@product.StockQuantity</a></td>
+                        <td>@(product.IsActive ? product.IsFeatured ? "Featured" : "Visible" : "Hidden")</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@product.Id" method="post" data-confirm="Delete @product.Name?">
+                                <button type="submit" class="btn btn-link btn-sm text-danger" aria-label="Delete @product.Name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="Model" />
+}

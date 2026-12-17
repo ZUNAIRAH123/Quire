@@ -1,0 +1,38 @@
+@model PagedResult<OrderSummaryViewModel>
+@{
+    ViewData["Title"] = "My orders";
+}
+<div class="account">
+    <partial name="_AccountNav" />
+    <div>
+        <h1>My orders</h1>
+        @if (Model.TotalCount == 0)
+        {
+            <div class="empty">
+                <p>You have not placed an order yet.</p>
+                <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Browse the shop</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Order</th><th>Placed</th><th>Status</th><th class="text-end">Items</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var order in Model.Items)
+                        {
+                            <tr>
+                                <td><a asp-action="Details" asp-route-id="@order.OrderNumber">@order.OrderNumber</a></td>
+                                <td><local-time value="order.PlacedAtUtc" /></td>
+                                <td><order-status value="@order.Status" /></td>
+                                <td class="text-end">@order.ItemCount</td>
+                                <td class="text-end">@Money.Format(order.Total)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pager" model="Model" />
+        }
+    </div>
+</div>

@@ -1,0 +1,60 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var cart = Model.Cart!;
+}
+<h1>Checkout</h1>
+<form asp-action="Index" method="post" class="with-summary" data-submit-once>
+    <div>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <section class="checkout-step">
+            <h2>Deliver to</h2>
+            <span asp-validation-for="AddressId" class="text-danger"></span>
+            @if (Model.Addresses.Count == 0)
+            {
+                <p>You have no saved address yet.</p>
+                <a class="btn btn-primary" asp-controller="Addresses" asp-action="Create" asp-route-returnUrl="/checkout">Add a delivery address</a>
+            }
+            else
+            {
+                <div class="address-options">
+                    @foreach (var address in Model.Addresses)
+                    {
+                        <div class="address-option">
+                            <input type="radio" name="AddressId" id="address-@address.Id" value="@address.Id" checked="@(Model.AddressId == address.Id)" required />
+                            <label for="address-@address.Id">
+                                <strong>@address.Label</strong>
+                                <span>@address.RecipientName, @address.PhoneNumber</span>
+                                <span>@address.Line1@(string.IsNullOrEmpty(address.Line2) ? "" : ", " + address.Line2)</span>
+                                <span>@address.City @address.PostalCode, @address.Country</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <a asp-controller="Addresses" asp-action="Create" asp-route-returnUrl="/checkout">Add another address</a>
+            }
+        </section>
+        <section class="checkout-step">
+            <h2>Payment</h2>
+            <p class="mb-0"><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on delivery. Pay the courier when your parcel arrives.</p>
+        </section>
+        <section class="checkout-step">
+            <label asp-for="Note" class="form-label"></label>
+            <textarea asp-for="Note" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Note" class="text-danger small"></span>
+        </section>
+    </div>
+    <aside class="panel summary">
+        <h2>Your order</h2>
+        <ul class="summary-lines">
+            @foreach (var line in cart.Lines)
+            {
+                <li><span>@line.Quantity × @line.Name</span><span>@Money.Format(line.LineTotal)</span></li>
+            }
+        </ul>
+        <partial name="_Totals" model="cart.Totals" />
+        <input type="hidden" asp-for="ExpectedTotal" />
+        <button type="submit" class="btn btn-primary btn-lg w-100" disabled="@(Model.Addresses.Count == 0)">Place order</button>
+        <p class="small mt-2 mb-0"><a asp-controller="Cart" asp-action="Index">Change my cart</a></p>
+    </aside>
+</form>

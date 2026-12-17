@@ -1,0 +1,39 @@
+@model PagedResult<AdminReviewViewModel>
+@{
+    ViewData["Title"] = "Reviews";
+    var hiddenOnly = Context.Request.Query["hiddenOnly"] == "true";
+}
+<div class="section-heading">
+    <h1>Reviews</h1>
+    @if (hiddenOnly)
+    {
+        <a asp-action="Index">Show all reviews</a>
+    }
+    else
+    {
+        <a asp-action="Index" asp-route-hiddenOnly="true">Show hidden reviews only</a>
+    }
+</div>
+@if (Model.TotalCount == 0)
+{
+    <p class="empty">No reviews to show.</p>
+}
+@foreach (var review in Model.Items)
+{
+    <article class="review @(review.IsHidden ? "review-hidden" : "")">
+        <star-rating value="review.Rating" />
+        <h2 class="h5">@review.Title @if (review.IsHidden) { <span class="status status-cancelled">Hidden</span> }</h2>
+        <p>@review.Comment</p>
+        <p class="text-secondary small">@review.Author on <a asp-area="" asp-controller="Products" asp-action="Details" asp-route-slug="@review.ProductSlug">@review.ProductName</a>, <local-time value="review.CreatedAtUtc" date-only="true" /></p>
+        <div class="d-flex gap-2">
+            <form asp-action="SetHidden" asp-route-id="@review.Id" method="post">
+                <input type="hidden" name="hidden" value="@(review.IsHidden ? "false" : "true")" />
+                <button type="submit" class="btn btn-outline-primary btn-sm">@(review.IsHidden ? "Show in the shop" : "Hide from the shop")</button>
+            </form>
+            <form asp-action="Delete" asp-route-id="@review.Id" method="post" data-confirm="Delete this review for good?">
+                <button type="submit" class="btn btn-link btn-sm text-danger">Delete</button>
+            </form>
+        </div>
+    </article>
+}
+<partial name="_Pager" model="Model" />

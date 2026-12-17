@@ -1,0 +1,69 @@
+@model CatalogViewModel
+@{
+    var filter = Model.Filter;
+    var heading = Model.CurrentCategory?.Name ?? (string.IsNullOrWhiteSpace(filter.Search) ? "All products" : $"Results for “{filter.Search}”");
+    ViewData["Title"] = heading;
+}
+<div class="page-heading">
+    <h1>@heading</h1>
+    <p>@(Model.CurrentCategory?.Description ?? (Model.Products.TotalCount == 1 ? "1 product" : $"{Model.Products.TotalCount} products"))</p>
+</div>
+
+<div class="shop">
+    <form method="get" class="shop-filters" asp-controller="Products" asp-action="Index">
+        <div>
+            <label class="form-label" for="search">Name</label>
+            <input class="form-control" id="search" name="search" type="search" maxlength="100" value="@filter.Search" />
+        </div>
+        <div>
+            <label class="form-label" for="category">Category</label>
+            <select class="form-select" id="category" name="category">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Slug" selected="@(category.Slug == filter.Category)">@category.Name (@category.ProductCount)</option>
+                }
+            </select>
+        </div>
+        <fieldset>
+            <legend class="form-label">Price</legend>
+            <div class="price-range">
+                <input class="form-control" name="minPrice" type="number" min="0" step="0.01" placeholder="From" aria-label="Lowest price" value="@filter.MinPrice" />
+                <input class="form-control" name="maxPrice" type="number" min="0" step="0.01" placeholder="To" aria-label="Highest price" value="@filter.MaxPrice" />
+            </div>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="text-danger small" role="alert"></div>
+            }
+        </fieldset>
+        <div>
+            <label class="form-label" for="sort">Sort by</label>
+            <select class="form-select" id="sort" name="sort">
+                <option value="Newest" selected="@(filter.Sort == ProductSort.Newest)">Newest</option>
+                <option value="PriceLowToHigh" selected="@(filter.Sort == ProductSort.PriceLowToHigh)">Price, low to high</option>
+                <option value="PriceHighToLow" selected="@(filter.Sort == ProductSort.PriceHighToLow)">Price, high to low</option>
+                <option value="Name" selected="@(filter.Sort == ProductSort.Name)">Name</option>
+            </select>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="inStockOnly" name="inStockOnly" value="true" checked="@filter.InStockOnly" />
+            <label class="form-check-label" for="inStockOnly">In stock only</label>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Show products</button>
+        <a asp-controller="Products" asp-action="Index">Clear filters</a>
+    </form>
+
+    <div>
+        @if (Model.Products.Items.Count == 0)
+        {
+            <p class="empty">Nothing matches these filters. Try a shorter word or a wider price range.</p>
+        }
+        <div class="product-grid product-grid-narrow">
+            @foreach (var product in Model.Products.Items)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+        <partial name="_Pager" model="Model.Products" />
+    </div>
+</div>

@@ -1,0 +1,75 @@
+@model OrderDetailsViewModel
+@{
+    var address = Model.DeliveryAddress;
+}
+<div class="with-summary">
+    <div>
+        <ul class="cart-lines">
+            @foreach (var line in Model.Lines)
+            {
+                <li class="cart-line order-line">
+                    <img src="@(line.ImageUrl ?? "/images/no-image.svg")" alt="" width="72" height="72" />
+                    <div class="cart-line-info">
+                        <a asp-area="" asp-controller="Products" asp-action="Details" asp-route-slug="@line.ProductSlug">@line.ProductName</a>
+                        <span class="text-secondary">@line.Quantity × @Money.Format(line.UnitPrice)</span>
+                    </div>
+                    <strong class="cart-line-total">@Money.Format(line.LineTotal)</strong>
+                </li>
+            }
+        </ul>
+        <h2>History</h2>
+        <ul class="timeline">
+            @foreach (var item in Model.History.Reverse())
+            {
+                <li>
+                    <strong>@item.Status</strong> <span class="text-secondary"><local-time value="item.ChangedAtUtc" /></span>
+                    @if (User.IsInRole(AppRoles.Admin) && item.ChangedBy is not null)
+                    {
+                        <span class="text-secondary">by @item.ChangedBy</span>
+                    }
+                    @if (item.Note is not null)
+                    {
+                        <p>@item.Note</p>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+    <aside class="panel summary">
+        <h2>Summary</h2>
+        <partial name="_Totals" model="new OrderTotals(Model.Subtotal, Model.DeliveryFee)" />
+        <h3>Payment</h3>
+        <p>
+            Cash on delivery:
+            @switch (Model.PaymentStatus)
+            {
+                case PaymentStatus.Paid:
+                    <text>paid</text>
+                    break;
+                case PaymentStatus.Cancelled:
+                    <text>cancelled</text>
+                    break;
+                default:
+                    <text>due on delivery</text>
+                    break;
+            }
+        </p>
+        <h3>Deliver to</h3>
+        <address>
+            @address.RecipientName<br />
+            @address.Line1<br />
+            @if (!string.IsNullOrEmpty(address.Line2))
+            {
+                @address.Line2<br />
+            }
+            @address.City @address.PostalCode<br />
+            @(string.IsNullOrEmpty(address.Region) ? "" : address.Region + ", ")@address.Country<br />
+            @address.PhoneNumber
+        </address>
+        @if (Model.CustomerNote is not null)
+        {
+            <h3>Note for the courier</h3>
+            <p>@Model.CustomerNote</p>
+        }
+    </aside>
+</div>

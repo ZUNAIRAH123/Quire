@@ -1,0 +1,91 @@
+@model ProductFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add product" : $"Edit {Model.Name}";
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="form-wide">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="EditToken" />
+    <div class="row">
+        <div class="col-md-8 mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="Sku" class="form-label"></label>
+            <input asp-for="Sku" class="form-control" />
+            <span asp-validation-for="Sku" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+                <option value="">Choose a category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" inputmode="decimal" />
+            <span asp-validation-for="Price" class="text-danger small"></span>
+        </div>
+        @if (isNew)
+        {
+            <div class="col-6 col-md-2 mb-3">
+                <label asp-for="InitialStock" class="form-label"></label>
+                <input asp-for="InitialStock" class="form-control" />
+                <span asp-validation-for="InitialStock" class="text-danger small"></span>
+            </div>
+        }
+        <div class="col-6 col-md-3 mb-3">
+            <label asp-for="LowStockThreshold" class="form-label"></label>
+            <input asp-for="LowStockThreshold" class="form-control" />
+            <span asp-validation-for="LowStockThreshold" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+    @if (Model.ExistingImages.Count > 0)
+    {
+        <fieldset class="mb-3">
+            <legend class="form-label">Current images</legend>
+            <div class="image-manager">
+                @foreach (var image in Model.ExistingImages)
+                {
+                    <div>
+                        <img src="@image.Url" alt="" width="120" height="120" />
+                        <label><input type="radio" name="MainImageId" value="@image.Id" checked="@(Model.MainImageId == image.Id)" /> Main image</label>
+                        <label><input type="checkbox" name="RemoveImageIds" value="@image.Id" checked="@Model.RemoveImageIds.Contains(image.Id)" /> Remove</label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+    }
+    <div class="mb-3">
+        <label asp-for="NewImages" class="form-label"></label>
+        <input asp-for="NewImages" type="file" multiple accept="image/jpeg,image/png,image/webp" class="form-control" />
+        <div class="form-text">JPG, PNG or WebP, up to 2 MB each.</div>
+        <span asp-validation-for="NewImages" class="text-danger small"></span>
+    </div>
+    <div class="form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsFeatured" class="form-check-input" />
+        <label asp-for="IsFeatured" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-primary">Save product</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+    @if (!isNew)
+    {
+        <p class="mt-3">To change the quantity on hand, open <a asp-controller="Inventory" asp-action="Details" asp-route-id="@Model.Id">this product's inventory</a>.</p>
+    }
+</form>

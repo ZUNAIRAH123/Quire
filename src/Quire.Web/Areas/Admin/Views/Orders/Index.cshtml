@@ -1,0 +1,26 @@
+@model PagedResult<OrderSummaryViewModel>
+@{
+    ViewData["Title"] = "Orders";
+    var status = Context.Request.Query["status"].ToString();
+}
+<h1>Orders</h1>
+<form method="get" class="toolbar">
+    <input class="form-control" type="search" name="search" value="@Context.Request.Query["search"]" placeholder="Order number or email" aria-label="Order number or email" maxlength="100" />
+    <select class="form-select" name="status" aria-label="Status">
+        <option value="">All statuses</option>
+        @foreach (var option in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@option" selected="@(option.ToString() == status)">@option</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+@if (Model.TotalCount == 0)
+{
+    <p class="empty">No orders match.</p>
+}
+else
+{
+    <partial name="_OrderTable" model="Model.Items" />
+    <partial name="_Pager" model="Model" />
+}

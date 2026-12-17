@@ -1,0 +1,26 @@
+@model ProductCardViewModel
+<article class="product-card">
+    <a class="product-card-image" asp-area="" asp-controller="Products" asp-action="Details" asp-route-slug="@Model.Slug" tabindex="-1" aria-hidden="true">
+        <img src="@(Model.ImageUrl ?? "/images/no-image.svg")" alt="" loading="lazy" width="400" height="400" />
+        @if (Model.StockQuantity == 0)
+        {
+            <span class="product-flag product-flag-out">Out of stock</span>
+        }
+        else if (Model.StockQuantity <= Model.LowStockThreshold)
+        {
+            <span class="product-flag">Only @Model.StockQuantity left</span>
+        }
+    </a>
+    <div class="product-card-body">
+        <h3><a asp-area="" asp-controller="Products" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a></h3>
+        @if (Model.AverageRating is { } rating)
+        {
+            <p class="product-card-rating"><star-rating value="rating" /> (@Model.ReviewCount)</p>
+        }
+        else
+        {
+            <p class="product-card-rating">@Model.CategoryName</p>
+        }
+        <p class="price">@Money.Format(Model.Price)</p>
+    </div>
+</article>

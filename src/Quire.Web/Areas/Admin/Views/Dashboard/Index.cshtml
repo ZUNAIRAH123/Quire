@@ -1,0 +1,45 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<h1>Dashboard</h1>
+<div class="stat-grid">
+    <div class="stat stat-main"><span>Total sales, delivered</span><strong>@Money.Format(Model.DeliveredSales)</strong></div>
+    <div class="stat"><span>Open order value</span><strong>@Money.Format(Model.OpenOrderValue)</strong></div>
+    <a class="stat" asp-controller="Orders" asp-action="Index" asp-route-status="Pending"><span>Pending orders</span><strong>@Model.PendingOrderCount</strong></a>
+    <a class="stat" asp-controller="Orders" asp-action="Index"><span>Total orders</span><strong>@Model.OrderCount</strong></a>
+    <a class="stat" asp-controller="Customers" asp-action="Index"><span>Customers</span><strong>@Model.CustomerCount</strong></a>
+    <a class="stat" asp-controller="Products" asp-action="Index"><span>Products</span><strong>@Model.ProductCount</strong></a>
+</div>
+<div class="row gy-4 mt-1">
+    <section class="col-xl-8">
+        <div class="section-heading"><h2>Latest orders</h2><a asp-controller="Orders" asp-action="Index">All orders</a></div>
+        @if (Model.RecentOrders.Count == 0)
+        {
+            <p class="empty">No orders yet. They will appear here as soon as a customer checks out.</p>
+        }
+        else
+        {
+            <partial name="_OrderTable" model="Model.RecentOrders" />
+        }
+    </section>
+    <section class="col-xl-4">
+        <div class="section-heading"><h2>Low stock</h2><a asp-controller="Inventory" asp-action="Index" asp-route-lowStockOnly="true">All low stock</a></div>
+        @if (Model.LowStock.Count == 0)
+        {
+            <p class="empty">Every product is above its alert level.</p>
+        }
+        else
+        {
+            <ul class="simple-list">
+                @foreach (var product in Model.LowStock)
+                {
+                    <li>
+                        <a asp-controller="Inventory" asp-action="Details" asp-route-id="@product.ProductId">@product.Name</a>
+                        <strong class="@(product.StockQuantity == 0 ? "text-danger" : "")">@product.StockQuantity left</strong>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

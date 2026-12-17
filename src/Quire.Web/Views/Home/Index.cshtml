@@ -1,0 +1,44 @@
+@model HomeViewModel
+@section Hero {
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <h1>Put it in <mark>writing.</mark></h1>
+                <p>Notebooks, pens, paint and paper for lists, letters and half-finished ideas.</p>
+                <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">Shop all stationery</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <img src="~/images/products/margin-hardcover-notebook.svg" alt="" width="400" height="400" />
+                <img src="~/images/products/harbour-fountain-pen.svg" alt="" width="400" height="400" />
+                <img src="~/images/products/washi-tape-set.svg" alt="" width="400" height="400" />
+            </div>
+        </div>
+    </section>
+}
+
+<section id="categories" class="index-tabs" aria-label="Categories">
+    @foreach (var category in Model.Categories)
+    {
+        <a class="index-tab" asp-controller="Products" asp-action="Index" asp-route-category="@category.Slug">
+            <strong>@category.Name</strong>
+            <span>@category.Description</span>
+        </a>
+    }
+</section>
+
+<section class="mt-5">
+    <div class="section-heading">
+        <h2>Picked by the shop</h2>
+        <a asp-controller="Products" asp-action="Index">See everything</a>
+    </div>
+    @if (Model.Featured.Count == 0)
+    {
+        <p class="empty">No featured products yet. Browse the <a asp-controller="Products" asp-action="Index">full shop</a>.</p>
+    }
+    <div class="product-grid">
+        @foreach (var product in Model.Featured)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+</section>

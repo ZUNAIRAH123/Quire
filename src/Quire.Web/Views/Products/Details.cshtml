@@ -1,0 +1,131 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var images = Model.ImageUrls.Count > 0 ? Model.ImageUrls : ["/images/no-image.svg"];
+}
+<nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Shop</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-category="@Model.CategorySlug">@Model.CategoryName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="product-page">
+    <div>
+        <img id="mainImage" class="product-main-image" src="@images[0]" alt="@Model.Name" width="700" height="700" />
+        @if (images.Count > 1)
+        {
+            <div class="product-thumbs">
+                @for (var i = 0; i < images.Count; i++)
+                {
+                    <button type="button" data-show-image="@images[i]" aria-label="Show image @(i + 1)"><img src="@images[i]" alt="" width="90" height="90" /></button>
+                }
+            </div>
+        }
+    </div>
+    <div>
+        <h1>@Model.Name</h1>
+        @if (Model.AverageRating is { } average)
+        {
+            <p><star-rating value="average" /> <a href="#reviews">@average.ToString("0.0") from @Model.Reviews.Count @(Model.Reviews.Count == 1 ? "review" : "reviews")</a></p>
+        }
+        <p class="price price-large">@Money.Format(Model.Price)</p>
+        @if (Model.StockQuantity == 0)
+        {
+            <p class="stock stock-out"><i class="bi bi-x-circle" aria-hidden="true"></i> Out of stock</p>
+        }
+        else if (Model.StockQuantity <= Model.LowStockThreshold)
+        {
+            <p class="stock stock-low"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Only @Model.StockQuantity left</p>
+        }
+        else
+        {
+            <p class="stock"><i class="bi bi-check-circle" aria-hidden="true"></i> In stock</p>
+        }
+        <p class="product-description">@Model.Description</p>
+
+        @if (Model.StockQuantity > 0)
+        {
+            @if (User.IsInRole(AppRoles.Customer))
+            {
+                <form class="add-to-cart" asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <label for="quantity">Quantity</label>
+                    <input class="form-control" id="quantity" name="quantity" type="number" min="1" max="@Model.MaxQuantity" value="1" required />
+                    <button type="submit" class="btn btn-primary btn-lg">Add to cart</button>
+                </form>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Sign in to buy</a>
+            }
+        }
+        <dl class="product-facts">
+            <dt>Payment</dt><dd>Cash on delivery</dd>
+            <dt>SKU</dt><dd>@Model.Sku</dd>
+        </dl>
+    </div>
+</div>
+
+<section id="reviews" class="reviews">
+    <h2>Reviews</h2>
+    <div class="row gy-4">
+        <div class="col-lg-7">
+            @if (Model.Reviews.Count == 0)
+            {
+                <p class="empty">No reviews yet. Customers can write one after their order is delivered.</p>
+            }
+            @foreach (var review in Model.Reviews)
+            {
+                <article class="review">
+                    <star-rating value="review.Rating" />
+                    <h3>@review.Title</h3>
+                    <p>@review.Comment</p>
+                    <p class="text-secondary small mb-0">@review.Author, <local-time value="review.CreatedAtUtc" date-only="true" /></p>
+                </article>
+            }
+        </div>
+        @if (Model.ReviewForm is not null)
+        {
+            <div class="col-lg-5">
+                <div class="panel">
+                    <h3>@(Model.ReviewForm.IsExisting ? "Edit your review" : "Write a review")</h3>
+                    <form asp-action="Review" asp-route-slug="@Model.Slug" method="post">
+                        <input type="hidden" asp-for="ReviewForm!.ProductId" />
+                        <fieldset class="mb-3">
+                            <legend class="form-label">Rating</legend>
+                            <div class="star-input">
+                                @for (var star = 5; star >= 1; star--)
+                                {
+                                    <input type="radio" id="star@(star)" name="ReviewForm.Rating" value="@star" checked="@(Model.ReviewForm.Rating == star)" required />
+                                    <label for="star@(star)" title="@star stars"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">@star stars</span></label>
+                                }
+                            </div>
+                            <span asp-validation-for="ReviewForm!.Rating" class="text-danger small"></span>
+                        </fieldset>
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm!.Title" class="form-label"></label>
+                            <input asp-for="ReviewForm!.Title" class="form-control" />
+                            <span asp-validation-for="ReviewForm!.Title" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm!.Comment" class="form-label"></label>
+                            <textarea asp-for="ReviewForm!.Comment" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="ReviewForm!.Comment" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save review</button>
+                    </form>
+                    @if (Model.ReviewForm.IsExisting)
+                    {
+                        <form asp-action="DeleteReview" asp-route-slug="@Model.Slug" method="post" class="mt-2" data-confirm="Delete your review?">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-link text-danger px-0">Delete my review</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

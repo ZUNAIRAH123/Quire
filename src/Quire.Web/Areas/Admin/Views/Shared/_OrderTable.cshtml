@@ -1,0 +1,19 @@
+@model IReadOnlyList<OrderSummaryViewModel>
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Status</th><th>Payment</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td><a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderNumber">@order.OrderNumber</a></td>
+                    <td><local-time value="order.PlacedAtUtc" /></td>
+                    <td>@order.CustomerName</td>
+                    <td><order-status value="@order.Status" /></td>
+                    <td>@order.PaymentStatus</td>
+                    <td class="text-end">@Money.Format(order.Total)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

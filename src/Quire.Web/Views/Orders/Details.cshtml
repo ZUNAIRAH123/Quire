@@ -1,0 +1,21 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+<div class="account">
+    <partial name="_AccountNav" />
+    <div>
+        <div class="page-heading">
+            <h1>Order @Model.OrderNumber</h1>
+            <p>Placed <local-time value="Model.PlacedAtUtc" /></p>
+        </div>
+        <partial name="_OrderProgress" model="Model" />
+        <partial name="_OrderDetails" model="Model" />
+        @if (Model.CanCustomerCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.OrderNumber" method="post" data-confirm="Cancel this order?">
+                <button type="submit" class="btn btn-outline-danger">Cancel this order</button>
+            </form>
+        }
+    </div>
+</div>

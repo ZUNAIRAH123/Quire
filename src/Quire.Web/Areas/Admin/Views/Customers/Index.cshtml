@@ -1,0 +1,35 @@
+@model PagedResult<CustomerListItemViewModel>
+@{
+    ViewData["Title"] = "Customers";
+}
+<h1>Customers</h1>
+<form method="get" class="toolbar">
+    <input class="form-control" type="search" name="search" value="@Context.Request.Query["search"]" placeholder="Name or email" aria-label="Name or email" maxlength="100" />
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+@if (Model.TotalCount == 0)
+{
+    <p class="empty">No customers match.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th class="text-end">Orders</th><th class="text-end">Spent</th><th>Account</th></tr></thead>
+            <tbody>
+                @foreach (var customer in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@customer.Id">@customer.Name</a></td>
+                        <td>@customer.Email</td>
+                        <td><local-time value="customer.CreatedAtUtc" date-only="true" /></td>
+                        <td class="text-end">@customer.OrderCount</td>
+                        <td class="text-end">@Money.Format(customer.DeliveredSpend)</td>
+                        <td>@(customer.IsDeactivated ? "Deactivated" : "Active")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="Model" />
+}

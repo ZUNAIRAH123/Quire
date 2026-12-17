@@ -1,0 +1,17 @@
+@model OrderDetailsViewModel
+@{
+    OrderStatus[] steps = [OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Processing, OrderStatus.Shipped, OrderStatus.Delivered];
+}
+@if (Model.Status == OrderStatus.Cancelled)
+{
+    <p class="alert alert-secondary">This order was cancelled. No payment will be collected.</p>
+}
+else
+{
+    <ol class="progress-steps" aria-label="Order progress">
+        @foreach (var step in steps)
+        {
+            <li class="@(step <= Model.Status ? "done" : "")" aria-current="@(step == Model.Status ? "step" : null)">@step</li>
+        }
+    </ol>
+}

@@ -1,0 +1,42 @@
+@model IReadOnlyList<Address>
+@{
+    ViewData["Title"] = "Addresses";
+}
+<div class="account">
+    <partial name="_AccountNav" />
+    <div>
+        <div class="section-heading">
+            <h1>Addresses</h1>
+            <a class="btn btn-primary" asp-action="Create">Add address</a>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <p class="empty">No saved addresses. Add one now to make checkout faster.</p>
+        }
+        <div class="address-grid">
+            @foreach (var address in Model)
+            {
+                <div class="panel">
+                    <h2>@address.Label @if (address.IsDefault) { <span class="status status-confirmed">Default</span> }</h2>
+                    <address>
+                        @address.RecipientName<br />
+                        @address.Line1<br />
+                        @if (!string.IsNullOrEmpty(address.Line2))
+                        {
+                            @address.Line2<br />
+                        }
+                        @address.City @address.PostalCode<br />
+                        @(string.IsNullOrEmpty(address.Region) ? "" : address.Region + ", ")@address.Country<br />
+                        @address.PhoneNumber
+                    </address>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@address.Id">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@address.Id" method="post" data-confirm="Delete this address?">
+                            <button type="submit" class="btn btn-link btn-sm text-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

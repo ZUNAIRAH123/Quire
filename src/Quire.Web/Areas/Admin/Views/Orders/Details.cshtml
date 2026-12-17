@@ -1,0 +1,31 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    var next = OrderWorkflow.NextStatuses(Model.Status);
+}
+<div class="page-heading">
+    <h1>Order @Model.OrderNumber</h1>
+    <p>
+        Placed <local-time value="Model.PlacedAtUtc" /> by
+        <a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.CustomerName</a>, @Model.CustomerEmail
+    </p>
+</div>
+<partial name="_OrderProgress" model="Model" />
+@if (next.Count > 0)
+{
+    <section class="panel mb-4">
+        <h2>Move this order on</h2>
+        <form asp-action="ChangeStatus" asp-route-id="@Model.OrderNumber" method="post" class="toolbar mb-0">
+            <select class="form-select" name="status" aria-label="New status">
+                @foreach (var option in next)
+                {
+                    <option value="@option">@option</option>
+                }
+            </select>
+            <input class="form-control" name="note" maxlength="200" placeholder="Note the customer will see (optional)" aria-label="Note the customer will see" />
+            <button type="submit" class="btn btn-primary">Update status</button>
+        </form>
+        <p class="form-text mb-0">Cancelling returns the items to stock. Delivered marks the cash as received.</p>
+    </section>
+}
+<partial name="_OrderDetails" model="Model" />

@@ -1,0 +1,25 @@
+@model IPagedResult
+@if (Model.TotalPages > 1)
+{
+    string PageUrl(int page)
+    {
+        // Keep the current filters and change only the page number.
+        var query = Context.Request.Query
+            .Where(q => !q.Key.Equals("page", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(q => q.Value, (q, value) => KeyValuePair.Create(q.Key, value))
+            .Append(KeyValuePair.Create("page", (string?)page.ToString()));
+        return Context.Request.PathBase + Context.Request.Path + QueryString.Create(query);
+    }
+
+    <nav aria-label="Pages" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Math.Max(1, Model.Page - 1))" rel="prev">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Math.Min(Model.TotalPages, Model.Page + 1))" rel="next">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

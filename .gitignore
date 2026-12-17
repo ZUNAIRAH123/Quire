@@ -1,0 +1,56 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+TestResults/
+*.trx
+*.log
+*.tmp
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.pubxml
+*.publishsettings
+appsettings.*.local.json
+secrets.json
+*.secrets.json
+*.usersecrets
+.usersecrets/
+.user-secrets/
+**/secrets/
+**/usersecrets/
+.azure/
+credentials.json
+credentials.*.json
+
+# Files created while the app runs
+src/Quire.Web/App_Data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+
+# Operating systems
+.DS_Store
+Thumbs.db

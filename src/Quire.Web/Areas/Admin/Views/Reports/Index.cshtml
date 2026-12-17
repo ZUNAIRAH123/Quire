@@ -1,0 +1,90 @@
+@model SalesReportViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Reports";
+    const double ChartWidth = 900, ChartHeight = 220;
+    var highest = Model.Daily.Max(d => d.Sales);
+    var slot = ChartWidth / Model.Daily.Count;
+
+    // SVG needs a dot as the decimal separator in every culture.
+    string Svg(double number) => number.ToString("0.##", CultureInfo.InvariantCulture);
+}
+<h1>Reports</h1>
+<form method="get" class="toolbar">
+    <label for="from">From</label>
+    <input class="form-control" type="date" id="from" name="from" value="@Model.From.ToString("yyyy-MM-dd")" />
+    <label for="to">to</label>
+    <input class="form-control" type="date" id="to" name="to" value="@Model.To.ToString("yyyy-MM-dd")" />
+    <button type="submit" class="btn btn-primary">Show</button>
+    <a class="btn btn-outline-primary" asp-action="Export" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")">Download CSV</a>
+</form>
+
+<div class="stat-grid">
+    <div class="stat stat-main"><span>Sales</span><strong>@Money.Format(Model.TotalSales)</strong></div>
+    <div class="stat"><span>Delivered orders</span><strong>@Model.DeliveredOrders</strong></div>
+    <div class="stat"><span>Average order</span><strong>@Money.Format(Model.AverageOrderValue)</strong></div>
+</div>
+<p class="form-text">Sales count when an order is delivered and the cash is received. Days run from midnight to midnight UTC.</p>
+
+<section class="mt-4">
+    <h2>Sales by day</h2>
+    @if (highest == 0)
+    {
+        <p class="empty">No orders were delivered in this period.</p>
+    }
+    else
+    {
+        <figure class="chart">
+            <svg viewBox="0 0 @Svg(ChartWidth) @Svg(ChartHeight + 24)" role="img" aria-label="Bar chart of sales by day. The best day reached @Money.Format(highest).">
+                <line x1="0" y1="@Svg(ChartHeight)" x2="@Svg(ChartWidth)" y2="@Svg(ChartHeight)" class="chart-axis" />
+                @for (var i = 0; i < Model.Daily.Count; i++)
+                {
+                    var day = Model.Daily[i];
+                    var height = (double)(day.Sales / highest) * (ChartHeight - 20);
+                    <rect class="chart-bar" x="@Svg(i * slot + slot * 0.15)" y="@Svg(ChartHeight - height)" width="@Svg(slot * 0.7)" height="@Svg(height)"><title>@day.Day.ToString("d MMM"): @Money.Format(day.Sales), @day.Orders delivered</title></rect>
+                }
+                <text x="0" y="@Svg(ChartHeight + 18)">@Model.From.ToString("d MMM yyyy")</text>
+                <text x="@Svg(ChartWidth)" y="@Svg(ChartHeight + 18)" text-anchor="end">@Model.To.ToString("d MMM yyyy")</text>
+            </svg>
+            <figcaption>Best day: @Money.Format(highest). Point at a bar to see its figures.</figcaption>
+        </figure>
+    }
+</section>
+
+<div class="row gy-4 mt-1">
+    <section class="col-xl-7">
+        <h2>Sales by product</h2>
+        @if (Model.Products.Count == 0)
+        {
+            <p class="empty">Nothing was delivered in this period.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Product</th><th>SKU</th><th class="text-end">Units</th><th class="text-end">Sales</th></tr></thead>
+                    <tbody>
+                        @foreach (var product in Model.Products)
+                        {
+                            <tr><td>@product.ProductName</td><td>@product.Sku</td><td class="text-end">@product.UnitsSold</td><td class="text-end">@Money.Format(product.Sales)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="form-text">Product sales do not include delivery fees, so they can add up to less than the total above.</p>
+        }
+    </section>
+    <section class="col-xl-5">
+        <h2>Orders by status</h2>
+        <table class="table">
+            <thead><tr><th>Status</th><th class="text-end">Orders</th><th class="text-end">Value</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Statuses)
+                {
+                    <tr><td><order-status value="@row.Status" /></td><td class="text-end">@row.Orders</td><td class="text-end">@Money.Format(row.Value)</td></tr>
+                }
+            </tbody>
+        </table>
+        <p class="form-text">Orders placed in this period, with their status today.</p>
+    </section>
+</div>

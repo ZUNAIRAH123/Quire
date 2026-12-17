@@ -1,0 +1,6 @@
+@model OrderTotals
+<dl class="totals">
+    <dt>Subtotal</dt><dd>@Money.Format(Model.Subtotal)</dd>
+    <dt>Delivery</dt><dd>@(Model.DeliveryFee == 0 ? "Free" : Money.Format(Model.DeliveryFee))</dd>
+    <dt class="grand">Total</dt><dd class="grand">@Money.Format(Model.Total)</dd>
+</dl>

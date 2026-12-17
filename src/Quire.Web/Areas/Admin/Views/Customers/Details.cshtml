@@ -1,0 +1,44 @@
+@model CustomerDetailsViewModel
+@{
+    var customer = Model.Summary;
+    ViewData["Title"] = customer.Name;
+}
+<div class="page-heading">
+    <h1>@customer.Name</h1>
+    <p>@customer.Email@(Model.PhoneNumber is null ? "" : $", {Model.PhoneNumber}"). Joined <local-time value="customer.CreatedAtUtc" date-only="true" />.</p>
+</div>
+<section class="panel mb-4">
+    <h2>Account</h2>
+    @if (customer.IsDeactivated)
+    {
+        <p>This customer cannot sign in. Their orders and reviews are kept.</p>
+    }
+    else
+    {
+        <p>This customer can sign in and order.</p>
+    }
+    <form asp-action="SetDeactivated" asp-route-id="@customer.Id" method="post" data-confirm="@(customer.IsDeactivated ? "Let this customer sign in again?" : "Stop this customer from signing in?")">
+        <input type="hidden" name="deactivated" value="@(customer.IsDeactivated ? "false" : "true")" />
+        <button type="submit" class="btn @(customer.IsDeactivated ? "btn-outline-primary" : "btn-outline-danger")">@(customer.IsDeactivated ? "Reactivate account" : "Deactivate account")</button>
+    </form>
+</section>
+<h2>Orders</h2>
+@if (Model.Orders.Count == 0)
+{
+    <p class="empty">No orders yet.</p>
+}
+else
+{
+    <partial name="_OrderTable" model="Model.Orders" />
+}
+<h2 class="mt-4">Saved addresses</h2>
+@if (Model.Addresses.Count == 0)
+{
+    <p class="empty">No saved addresses.</p>
+}
+<ul class="simple-list">
+    @foreach (var address in Model.Addresses)
+    {
+        <li><strong>@address.Label</strong> <span>@address.RecipientName, @address.Line1, @address.City @address.PostalCode, @address.Country</span></li>
+    }
+</ul>

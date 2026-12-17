@@ -1,0 +1,46 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    (string Controller, string Text, string Icon)[] links =
+    [
+        ("Dashboard", "Dashboard", "bi-speedometer2"),
+        ("Orders", "Orders", "bi-box-seam"),
+        ("Products", "Products", "bi-journal-text"),
+        ("Categories", "Categories", "bi-tags"),
+        ("Inventory", "Inventory", "bi-archive"),
+        ("Customers", "Customers", "bi-people"),
+        ("Reviews", "Reviews", "bi-chat-left-text"),
+        ("Reports", "Reports", "bi-bar-chart")
+    ];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="admin">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="admin-sidebar navbar navbar-expand-lg">
+        <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Quire <small>admin</small></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav" aria-expanded="false" aria-label="Menu">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <nav class="collapse navbar-collapse" id="adminNav" aria-label="Admin">
+            @foreach (var link in links)
+            {
+                <a class="@(link.Controller == current ? "active" : "")" asp-area="Admin" asp-controller="@link.Controller" asp-action="Index"><i class="bi @link.Icon" aria-hidden="true"></i> @link.Text</a>
+            }
+            <hr />
+            <a href="/"><i class="bi bi-shop" aria-hidden="true"></i> View the shop</a>
+            <a asp-area="" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key" aria-hidden="true"></i> Change password</a>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+            </form>
+        </nav>
+    </header>
+    <main id="main" class="admin-main">
+        <partial name="_Messages" />
+        @RenderBody()
+    </main>
+    <partial name="_Scripts" />
+</body>
+</html>

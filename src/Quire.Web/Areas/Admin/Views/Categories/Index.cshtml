@@ -1,0 +1,36 @@
+@model IReadOnlyList<CategoryListItemViewModel>
+@{
+    ViewData["Title"] = "Categories";
+}
+<div class="section-heading">
+    <h1>Categories</h1>
+    <a class="btn btn-primary" asp-action="Create">Add category</a>
+</div>
+@if (Model.Count == 0)
+{
+    <p class="empty">No categories yet. Add one before you add products.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Description</th><th class="text-end">Products</th><th>Shop</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Edit" asp-route-id="@category.Id">@category.Name</a></td>
+                        <td>@category.Description</td>
+                        <td class="text-end">@category.ProductCount</td>
+                        <td>@(category.IsActive ? "Visible" : "Hidden")</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@category.Id" method="post" data-confirm="Delete @category.Name?">
+                                <button type="submit" class="btn btn-link btn-sm text-danger" aria-label="Delete @category.Name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

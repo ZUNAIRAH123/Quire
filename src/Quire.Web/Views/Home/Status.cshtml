@@ -1,0 +1,16 @@
+@model int
+@{
+    var (title, text) = Model switch
+    {
+        404 => ("We can't find that page", "The address may be wrong, or the product may no longer be sold."),
+        400 => ("That form has expired", "Go back, refresh the page and send it again."),
+        429 => ("Too many attempts", "Please wait a minute and then try again."),
+        _ => ("That did not work", "Go back and try again.")
+    };
+    ViewData["Title"] = title;
+}
+<div class="narrow text-center">
+    <h1>@title</h1>
+    <p>@text</p>
+    <a class="btn btn-primary" asp-area="" asp-controller="Products" asp-action="Index">Browse the shop</a>
+</div>

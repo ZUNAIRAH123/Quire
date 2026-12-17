@@ -1,0 +1,13 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
+    string Active(string prefix) => current.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<nav class="account-nav" aria-label="My account">
+    <a class="@Active("Account/Profile")" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person" aria-hidden="true"></i> My details</a>
+    @if (User.IsInRole(AppRoles.Customer))
+    {
+        <a class="@Active("Orders")" asp-area="" asp-controller="Orders" asp-action="Index"><i class="bi bi-box-seam" aria-hidden="true"></i> My orders</a>
+        <a class="@Active("Addresses")" asp-area="" asp-controller="Addresses" asp-action="Index"><i class="bi bi-geo-alt" aria-hidden="true"></i> Addresses</a>
+    }
+    <a class="@Active("Account/ChangePassword")" asp-area="" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key" aria-hidden="true"></i> Password</a>
+</nav>

@@ -1,0 +1,60 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+<h1>Your cart</h1>
+@if (Model.IsEmpty)
+{
+    <div class="empty">
+        <p>Your cart is empty.</p>
+        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Browse the shop</a>
+    </div>
+}
+else
+{
+    <div class="with-summary">
+        <ul class="cart-lines">
+            @foreach (var line in Model.Lines)
+            {
+                <li class="cart-line">
+                    <img src="@(line.ImageUrl ?? "/images/no-image.svg")" alt="" width="96" height="96" />
+                    <div class="cart-line-info">
+                        <a asp-controller="Products" asp-action="Details" asp-route-slug="@line.Slug">@line.Name</a>
+                        <span class="text-secondary">@Money.Format(line.UnitPrice) each</span>
+                        @if (line.Problem is not null)
+                        {
+                            <span class="text-danger">@line.Problem</span>
+                        }
+                    </div>
+                    <form asp-action="Update" method="post" class="cart-line-quantity">
+                        <input type="hidden" name="productId" value="@line.ProductId" />
+                        <label class="visually-hidden" for="quantity-@line.ProductId">Quantity of @line.Name</label>
+                        <input class="form-control" id="quantity-@line.ProductId" name="quantity" type="number" min="1" max="@Model.MaxQuantityPerItem" value="@line.Quantity" required />
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
+                    </form>
+                    <strong class="cart-line-total">@Money.Format(line.LineTotal)</strong>
+                    <form asp-action="Remove" method="post">
+                        <input type="hidden" name="productId" value="@line.ProductId" />
+                        <button type="submit" class="btn btn-link text-danger" aria-label="Remove @line.Name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <aside class="panel summary">
+            <h2>Summary</h2>
+            <partial name="_Totals" model="Model.Totals" />
+            @if (Model.Totals.DeliveryFee > 0 && Model.FreeDeliveryThreshold > 0)
+            {
+                <p class="small">Add @Money.Format(Model.FreeDeliveryThreshold - Model.Totals.Subtotal) more for free delivery.</p>
+            }
+            @if (Model.CanCheckOut)
+            {
+                <a class="btn btn-primary btn-lg w-100" asp-controller="Checkout" asp-action="Index">Go to checkout</a>
+            }
+            else
+            {
+                <p class="text-danger">Fix the items marked in red to continue.</p>
+            }
+        </aside>
+    </div>
+}
