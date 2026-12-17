@@ -3,6 +3,8 @@ using Quire.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+AdminSeedEnvironmentConfiguration.AddTo(builder.Configuration, builder.Environment.ContentRootPath);
+
 // Register everything the application needs. The details are in Configurations/ServiceRegistration.cs.
 builder.Services.AddStoreOptions(builder.Configuration);
 builder.Services.AddStoreDatabase(builder.Configuration);

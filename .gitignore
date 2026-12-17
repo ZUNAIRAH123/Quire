@@ -18,7 +18,6 @@ TestResults/
 # Secrets and local settings: never commit these
 .env
 .env.*
-!.env.example
 *.pfx
 *.p12
 *.key

@@ -1,5 +1,5 @@
 # Local demo: the shop and its SQL Server database.
-#   1. Copy .env.example to .env and choose your own passwords.
+#   1. Create a local .env file with DB_PASSWORD, ADMIN_EMAIL and ADMIN_PASSWORD.
 #   2. docker compose up --build
 #   3. Open http://localhost:8080
 services:

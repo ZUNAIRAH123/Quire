@@ -317,7 +317,6 @@ Quire/
 |   `-- Infrastructure/
 |-- docker-compose.yml
 |-- Dockerfile
-`-- .env.example
 ```
 
 ## Getting started
@@ -440,19 +439,17 @@ Do not commit passwords or connection strings. Existing admin accounts are not c
 
 ## Running with Docker
 
-Copy `.env.example` to `.env`:
+Create a file named `.env` in the project root. Keep it local; Git ignores it.
 
-```powershell
-Copy-Item .env.example .env
-```
-
-Set every required value in `.env`:
+Fill in the values required by Docker Compose:
 
 ```dotenv
-DB_PASSWORD=ChooseAStrongSQLPassword123!
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=ChooseAStrongPassword123
+DB_PASSWORD=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
 ```
+
+Use your own local values; do not commit or share this file. Development runs can continue using the existing .NET User Secrets.
 
 Start the containers:
 

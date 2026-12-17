@@ -103,7 +103,7 @@ Read the new file in `Data/Migrations` before you run it. To start again with an
 ## 4. Run it with Docker
 
 1. Install Docker Desktop and start it.
-2. Copy `.env.example` to a new file named `.env` and fill in the three values. Git ignores this file.
+2. Create a file named `.env` in the project folder. Add `DB_PASSWORD`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and fill them with your own local values. Git ignores `.env`; never commit or share it.
 3. In the project folder run:
 
 ```powershell
