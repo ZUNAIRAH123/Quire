@@ -21,7 +21,7 @@ services:
 
   web:
     build: .
-    image: quire-web:local
+    image: zunairaengineer/quire-web:v1
     depends_on:
       db:
         condition: service_healthy
